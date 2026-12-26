@@ -30,6 +30,7 @@ Contacts, et un état caché `.chat2doc/` pour les mises à jour cumulatives.
 2. Augmenter `versionCode` et `versionName` dans `app/build.gradle`.
 3. Mettre à jour le README si le comportement visible change.
 4. GitHub Actions (`.github/workflows/build.yml`) construit l'APK (artefact « Chat2Doc-apk ») ; une étiquette `v*` publie une Release.
+5. Une fois les tests et la construction réussis, pousser directement sur `main` (sauf contre-ordre de l'utilisateur).
 
 ## Limites connues (ne pas promettre l'inverse)
 - WhatsApp n'exporte pas les réactions (émojis sous les messages), ni les aperçus de liens (reconstruits en option via Internet).

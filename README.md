@@ -59,6 +59,9 @@ Le document Word comporte :
 5. Une fois la conversion terminée (« Archive enregistrée ») : **Ouvrir le document Word** ou le
    **Partager**.
 
+Pendant la création des documents Word, l'écran affiche le **nom du fichier en cours** et **combien il
+en reste** (« Document 2 sur 5 — encore 3 à créer ensuite ») ; les documents inchangés ne sont pas comptés.
+
 L'écran d'accueil propose aussi **Convertir un export WhatsApp (.zip)…** pour un export enregistré
 au lieu d'être partagé, et liste les **discussions enregistrées**. Le bouton **Réglages** donne
 accès au dossier de sauvegarde, à la taille des photos, au découpage du document et à la licence.

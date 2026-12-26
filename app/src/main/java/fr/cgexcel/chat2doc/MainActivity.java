@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
     private SharedPreferences prefs;
 
     private View home, settings, working, done, folderNeeded, discussion;
-    private TextView stage, progressDetail, summary, error, folderStatus, savedEmpty;
+    private TextView stage, progressDocument, progressRemaining, progressDetail, summary, error, folderStatus, savedEmpty;
     private ProgressBar progress;
     private RadioGroup quality, split;
     private EditText splitMax;
@@ -123,6 +123,8 @@ public class MainActivity extends Activity {
         done = findViewById(R.id.done);
         folderNeeded = findViewById(R.id.folder_needed);
         stage = findViewById(R.id.stage);
+        progressDocument = findViewById(R.id.progress_document);
+        progressRemaining = findViewById(R.id.progress_remaining);
         progressDetail = findViewById(R.id.progress_detail);
         summary = findViewById(R.id.summary);
         error = findViewById(R.id.error);
@@ -730,7 +732,19 @@ public class MainActivity extends Activity {
         stage.setText("Préparation…");
         cancelButton.setText(R.string.cancel);
         progressDetail.setText("");
+        showDocument(null, 0, 0);
         progress.setIndeterminate(true);
+    }
+
+    /** Document Word en cours d'écriture et nombre de documents restants ; {@code null} : rien à afficher. */
+    private void showDocument(String name, int index, int total) {
+        progressDocument.setVisibility(name == null ? View.GONE : View.VISIBLE);
+        progressRemaining.setVisibility(name == null || total < 2 ? View.GONE : View.VISIBLE);
+        if (name == null) return;
+        progressDocument.setText(name);
+        int left = total - index;
+        progressRemaining.setText("Document " + index + " sur " + total + " — "
+                + (left == 0 ? "c’est le dernier" : "encore " + left + " à créer ensuite"));
     }
 
     private void showError(String message) {
@@ -1071,6 +1085,13 @@ public class MainActivity extends Activity {
                     }
                 }, 120);
             }
+        }
+
+        @Override
+        public void onDocument(String name, int index, int total) {
+            ui.post(() -> {
+                if (busy && !cancelled) showDocument(name, index, total);
+            });
         }
 
         @Override

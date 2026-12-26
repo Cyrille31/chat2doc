@@ -359,6 +359,7 @@ public final class Converter {
         List<String[]> rowsVol = new ArrayList<>();
         int embedded = 0, k = 0;
         List<String> rewritten = new ArrayList<>();
+        // D'abord repérer les documents à réécrire, pour pouvoir annoncer combien il en reste
         for (Map.Entry<String, List<Message>> e : byVolume.entrySet()) {
             String name = names.get(k), label = labels.get(k);
             k++;
@@ -370,7 +371,16 @@ public final class Converter {
                 embedded += countPictures(e.getValue(), p.media);
                 continue; // inchangé
             }
+            rewritten.add(name);
+        }
+        k = 0;
+        int written = 0;
+        for (Map.Entry<String, List<Message>> e : byVolume.entrySet()) {
+            String name = names.get(k), label = labels.get(k);
+            k++;
+            if (!rewritten.contains(name)) continue;
             if (progress.isCancelled()) throw new ProgressListener.CancelledException();
+            progress.onDocument(name, ++written, rewritten.size());
             Zips.deleteRecursively(tmp);
             //noinspection ResultOfMethodCallIgnored
             tmp.mkdirs();
@@ -380,8 +390,8 @@ public final class Converter {
             writer.write(archive.file(name), p.title, e.getValue(), p.media, previews, progress);
             embedded += writer.getEmbeddedPictures();
             archive.markChanged(name);
-            rewritten.add(name);
         }
+        progress.onDocument(null, 0, 0);
         cache.save();
         Zips.deleteRecursively(tmp);
         for (String old : oldDocs) if (!volumeRows.contains(old)) archive.remove(old); // découpage modifié
