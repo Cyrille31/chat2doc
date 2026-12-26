@@ -1,0 +1,4 @@
+# Fichiers produits par la construction
+.gradle/
+build/
+local.properties
