@@ -6,6 +6,10 @@
 
     <string name="howto_text">Dans WhatsApp, ouvrez la discussion à conserver, puis menu ⋮ → Plus → Exporter la discussion → Joindre les médias, et choisissez Chat2Doc dans la liste.</string>
     <string name="pick_zip">Convertir un export WhatsApp (.zip)…</string>
+    <string name="privacy_link">⚠ Discussion protégée : à lire avant de retirer la protection</string>
+    <string name="privacy_title">Discussions protégées</string>
+    <string name="privacy_text">Quand une discussion est protégée, WhatsApp bloque son export : Chat2Doc ne peut pas l’enregistrer.\n\nAttention avant de retirer la protection : dans les versions récentes de WhatsApp, la « Confidentialité avancée de la discussion » est remplacée par la « Discussion restreinte ». Une fois l’ancienne protection retirée, seule la nouvelle est proposée, et elle peut rendre la discussion inaccessible depuis un PC (WhatsApp Web ou Windows), pour tous les participants.\n\n• Si vous utilisez le PC et tenez à l’ancienne protection : ne la retirez pas.\n• Sinon, prévenez le groupe, retirez la protection, exportez avec les médias, puis décidez s’il faut activer la « Discussion restreinte ».\n\nLes discussions déjà enregistrées dans Chat2Doc ne sont pas touchées.</string>
+    <string name="understood">J’ai compris</string>
     <string name="folder_needed">Choisissez d’abord le dossier du téléphone où Chat2Doc rangera vos discussions (par exemple Documents/Chat2Doc) : chacune y aura son dossier, avec le document Word et les sous-dossiers de photos, vidéos, messages vocaux et documents.</string>
     <string name="saved_title">Discussions enregistrées</string>
     <string name="saved_empty">Aucune discussion enregistrée pour l’instant.</string>

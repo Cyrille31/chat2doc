@@ -66,6 +66,23 @@ L'écran d'accueil propose aussi **Convertir un export WhatsApp (.zip)…** pour
 au lieu d'être partagé, et liste les **discussions enregistrées**. Le bouton **Réglages** donne
 accès au dossier de sauvegarde, à la taille des photos, au découpage du document et à la licence.
 
+### Discussions protégées : à lire avant de retirer la protection
+
+Quand une discussion est protégée (« Confidentialité avancée de la discussion » ou « Discussion
+restreinte »), WhatsApp **bloque son export** : Chat2Doc ne peut pas l'enregistrer.
+
+Dans les versions récentes de WhatsApp, l'ancienne « Confidentialité avancée » est
+[remplacée par la « Discussion restreinte »](https://faq.whatsapp.com/715385484388016/?lang=fr).
+Une fois l'ancienne protection retirée, seule la nouvelle est proposée, et elle peut rendre la
+discussion **inaccessible depuis un PC** (WhatsApp Web ou Windows), pour tous les participants.
+
+- Si le PC vous est utile et que vous tenez à l'ancienne protection : **ne la retirez pas**.
+- Sinon : prévenez le groupe, retirez la protection, exportez avec les médias, puis décidez s'il
+  faut activer la « Discussion restreinte ».
+
+Les discussions déjà enregistrées dans Chat2Doc ne sont pas touchées. Un rappel figure sur l'écran
+d'accueil de l'appli.
+
 ### Un historique qui se complète
 
 Chaque discussion a son propre dossier, **complété à chaque nouvel export** :

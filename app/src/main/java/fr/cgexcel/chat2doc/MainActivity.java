@@ -122,6 +122,11 @@ public class MainActivity extends Activity {
         working = findViewById(R.id.working);
         done = findViewById(R.id.done);
         folderNeeded = findViewById(R.id.folder_needed);
+        findViewById(R.id.privacy_help).setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle(R.string.privacy_title)
+                .setMessage(R.string.privacy_text)
+                .setPositiveButton(R.string.understood, null)
+                .show());
         stage = findViewById(R.id.stage);
         progressDocument = findViewById(R.id.progress_document);
         progressRemaining = findViewById(R.id.progress_remaining);
