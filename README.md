@@ -190,7 +190,8 @@ En ligne de commande (JDK 17 et SDK Android installés) :
 ```
 
 Sur GitHub, chaque envoi déclenche la construction automatique (fichier
-`.github/workflows/build.yml`) ; chaque étiquette `v1.0`, `v1.1`… publie une *Release* avec l'APK.
+`.github/workflows/build.yml`) ; chaque nouveau numéro de version (`versionName`) arrivé sur `main`
+publie automatiquement une *Release* avec l'APK.
 
 ### Version signée pour le Play Store
 

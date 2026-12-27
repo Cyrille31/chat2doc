@@ -1,6 +1,6 @@
 # Chat2Doc — construction automatique de l'application Android
 # À chaque envoi sur GitHub : tests, puis APK téléchargeable dans l'onglet « Actions ».
-# À chaque étiquette « v1.0 », « v1.1 »... : l'APK est joint à une « Release » publique.
+# Nouvelle version (versionName) sur main, ou étiquette « v1.0 », « v1.1 »... : l'APK est joint à une « Release » publique.
 name: Construction de l'APK
 
 on:
@@ -59,9 +59,33 @@ jobs:
           name: Chat2Doc-apk
           path: app/build/outputs/apk/**/*.apk
 
+      - name: Version à publier ?
+        id: version
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            tag="$GITHUB_REF_NAME"; publier=true
+          else
+            nom=$(sed -n "s/^ *versionName '\([0-9][0-9.]*\)'.*/\1/p" app/build.gradle)
+            [ -n "$nom" ] || { echo "versionName introuvable dans app/build.gradle"; exit 1; }
+            tag="v$nom"
+            # Liste complète (et non « release view ») : une panne réseau fait échouer l'étape au lieu de republier
+            existantes=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+            if grep -qxF "$tag" <<< "$existantes"; then publier=false; else publier=true; fi
+          fi
+          echo "Version $tag, à publier : $publier"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "publier=$publier" >> "$GITHUB_OUTPUT"
+
       - name: Publication de la version
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.version.outputs.publier == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Chat2Doc ${{ steps.version.outputs.tag }}
+          fail_on_unmatched_files: true
           files: app/build/outputs/apk/**/*.apk
           generate_release_notes: true

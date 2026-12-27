@@ -29,9 +29,9 @@ Contacts, et un état caché `.chat2doc/` pour les mises à jour cumulatives.
 1. Lancer les tests : `./gradlew testDebugUnitTest` puis `./gradlew assembleDebug`.
 2. Augmenter `versionCode` et `versionName` dans `app/build.gradle`.
 3. Mettre à jour le README si le comportement visible change.
-4. GitHub Actions (`.github/workflows/build.yml`) construit l'APK (artefact « Chat2Doc-apk ») ; une étiquette `v*` publie une Release.
+4. GitHub Actions (`.github/workflows/build.yml`) construit l'APK (artefact « Chat2Doc-apk ») et publie une Release publique `vX.Y.Z` dès qu'un nouveau `versionName` arrive sur `main`.
 5. Une fois les tests et la construction réussis, pousser directement sur `main` (sauf contre-ordre de l'utilisateur).
-6. Publier ensuite une Release publique pour chaque nouvelle version : pousser l'étiquette `vX.Y.Z` (identique à `versionName`) sur le commit de `main`, puis vérifier que la Release contient bien l'APK (sauf contre-ordre).
+6. Vérifier ensuite que la Release de la nouvelle version existe et contient bien l'APK (ne pas pousser d'étiquette à la main).
 
 ## Limites connues (ne pas promettre l'inverse)
 - WhatsApp n'exporte pas les réactions (émojis sous les messages), ni les aperçus de liens (reconstruits en option via Internet).
