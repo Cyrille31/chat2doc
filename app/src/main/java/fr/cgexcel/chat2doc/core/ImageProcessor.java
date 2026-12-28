@@ -23,6 +23,15 @@ public interface ImageProcessor {
      */
     Result process(File source, int maxPx) throws IOException;
 
+    /**
+     * Image tirée d'une vidéo, marquée d'un bouton « lecture », pour la montrer dans le document.
+     *
+     * @return l'image, ou {@code null} si la vidéo n'est pas lisible
+     */
+    default Result videoFrame(File source, int maxPx) throws IOException {
+        return null;
+    }
+
     final class Result {
         public final byte[] data;
         /** "jpg" ou "png". */

@@ -75,6 +75,9 @@ jobs:
             existantes=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
             if grep -qxF "$tag" <<< "$existantes"; then publier=false; else publier=true; fi
           fi
+          # Avec la clé privée : seul l'APK signé est publié ; sinon, celui de test
+          if [ -n "$CHAT2DOC_KEYSTORE" ]; then type=release; else type=debug; fi
+          echo "fichiers=app/build/outputs/apk/$type/*.apk" >> "$GITHUB_OUTPUT"
           echo "Version $tag, à publier : $publier"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "publier=$publier" >> "$GITHUB_OUTPUT"
@@ -87,5 +90,5 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Chat2Doc ${{ steps.version.outputs.tag }}
           fail_on_unmatched_files: true
-          files: app/build/outputs/apk/**/*.apk
+          files: ${{ steps.version.outputs.fichiers }}
           generate_release_notes: true

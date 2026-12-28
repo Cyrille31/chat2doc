@@ -11,7 +11,11 @@ import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Rect;
 import android.media.ExifInterface;
+import android.media.MediaMetadataRetriever;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -87,6 +91,55 @@ final class AndroidImageProcessor implements ImageProcessor {
             return new Result(bos.toByteArray(), transparent ? "png" : "jpg", bmp.getWidth(), bmp.getHeight());
         } finally {
             bmp.recycle();
+        }
+    }
+
+    @Override
+    public Result videoFrame(File source, int maxPx) throws IOException {
+        MediaMetadataRetriever video = new MediaMetadataRetriever();
+        Bitmap frame;
+        try {
+            video.setDataSource(source.getPath());
+            // Un peu après le début : la toute première image est souvent noire
+            String d = video.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+            long ms = d == null ? 0 : Long.parseLong(d);
+            frame = video.getFrameAtTime(ms > 3000 ? 1_000_000L : 0L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+            if (frame == null) frame = video.getFrameAtTime();
+        } catch (RuntimeException e) {
+            return null; // vidéo abîmée ou format inconnu du téléphone
+        } finally {
+            video.release();
+        }
+        if (frame == null) return null;
+
+        double k = Math.min(1.0, (double) maxPx / Math.max(frame.getWidth(), frame.getHeight()));
+        int w = Math.max(1, (int) Math.round(frame.getWidth() * k));
+        int h = Math.max(1, (int) Math.round(frame.getHeight() * k));
+        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        try {
+            Canvas c = new Canvas(out);
+            c.drawColor(Color.BLACK);
+            c.drawBitmap(frame, null, new Rect(0, 0, w, h), new Paint(Paint.FILTER_BITMAP_FLAG));
+
+            // Bouton « lecture » au centre
+            float cx = w / 2f, cy = h / 2f, r = Math.min(w, h) * 0.13f;
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setColor(0x99000000);
+            c.drawCircle(cx, cy, r, p);
+            p.setColor(Color.WHITE);
+            Path triangle = new Path();
+            triangle.moveTo(cx - r * 0.35f, cy - r * 0.5f);
+            triangle.lineTo(cx - r * 0.35f, cy + r * 0.5f);
+            triangle.lineTo(cx + r * 0.55f, cy);
+            triangle.close();
+            c.drawPath(triangle, p);
+
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            out.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, bos);
+            return new Result(bos.toByteArray(), "jpg", w, h);
+        } finally {
+            frame.recycle();
+            out.recycle();
         }
     }
 

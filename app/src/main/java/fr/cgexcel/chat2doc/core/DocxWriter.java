@@ -63,6 +63,8 @@ public final class DocxWriter {
     /** Cadre de la vignette d'un aperçu de lien, en centimètres, et sa définition en pixels. */
     private static final double PREVIEW_MAX_W = 5.0, PREVIEW_MAX_H = 3.2;
     private static final int PREVIEW_PX = 480;
+    /** Définition de l'image tirée d'une vidéo, en pixels. */
+    private static final int VIDEO_PX = 800;
     private static final String PREVIEW_FILL = "F1F4FA";
 
     private final File tmpDir;
@@ -73,7 +75,7 @@ public final class DocxWriter {
     private final StringBuilder rels = new StringBuilder();
     private final List<String[]> mediaEntries = new ArrayList<>(); // {nom dans le zip, fichier, "1" si temporaire}
     private final Archive archive;
-    private final ThumbCache cache;
+    private final ThumbCache cache, videoCache;
     private final Map<String, String> linkRelIds = new HashMap<>();
     private final Map<String, Picture> pictures = new HashMap<>();
     private final Map<String, String> senderColors = new HashMap<>();
@@ -133,9 +135,11 @@ public final class DocxWriter {
      * @param images     préparation des images
      * @param imageMaxPx plus grand côté des photos insérées (0 = taille d'origine)
      */
-    DocxWriter(File tmpDir, ImageProcessor images, int imageMaxPx, Archive archive, ThumbCache cache) {
+    DocxWriter(File tmpDir, ImageProcessor images, int imageMaxPx, Archive archive, ThumbCache cache,
+               ThumbCache videoCache) {
         this.archive = archive;
         this.cache = cache;
+        this.videoCache = videoCache;
         this.tmpDir = tmpDir;
         this.images = images;
         this.imageMaxPx = imageMaxPx;
@@ -354,6 +358,15 @@ public final class DocxWriter {
                     String drawing = picture(mf);
                     bodies.add(drawing != null ? drawing : mediaLink(mf));
                 } else {
+                    if (mf.kind == MediaKind.VIDEO) {
+                        // Image de la vidéo, cliquable, au-dessus de son lien
+                        String frame = pictureOf(mf.relativePath, mf.name, PHOTO_MAX_W, PHOTO_MAX_H,
+                                relativeUrl(mf.relativePath), VIDEO_PX, true);
+                        if (frame != null) {
+                            bodies.add(frame);
+                            pprs.add(border);
+                        }
+                    }
                     bodies.add(mediaLink(mf));
                 }
                 pprs.add(border);
@@ -438,7 +451,7 @@ public final class DocxWriter {
             boolean hasImage = false;
             if (p.image != null) {
                 String img = pictureOf(Archive.STATE + "/apercus/" + p.image.getName(), p.site != null ? p.site : "Aperçu du lien",
-                        PREVIEW_MAX_W, PREVIEW_MAX_H, p.url, PREVIEW_PX);
+                        PREVIEW_MAX_W, PREVIEW_MAX_H, p.url, PREVIEW_PX, false);
                 if (img != null) {
                     bodies.add(img);
                     pprs.add(card + "<w:spacing w:before=\"60\" w:after=\"0\"/>");
@@ -482,15 +495,19 @@ public final class DocxWriter {
         boolean sticker = mf.kind == MediaKind.STICKER;
         return pictureOf(mf.relativePath, mf.name,
                 sticker ? STICKER_MAX : PHOTO_MAX_W, sticker ? STICKER_MAX : PHOTO_MAX_H,
-                relativeUrl(mf.relativePath), imageMaxPx);
+                relativeUrl(mf.relativePath), imageMaxPx, false);
     }
 
     /**
      * Image de l'archive insérée dans le fil, cliquable vers {@code linkTarget}. Les images réduites sont
-     * conservées dans l'archive pour les mises à jour suivantes. Renvoie null si l'image n'est pas lisible.
+     * gardées dans un cache : temporaire pour les photos, conservé dans l'archive pour les vidéos (longues à
+     * relire). Renvoie null si l'image n'est pas lisible.
+     *
+     * @param video la source est une vidéo, dont on tire une image
      */
     private String pictureOf(String sourceRel, String label, double maxW, double maxH,
-                             String linkTarget, int maxPx) throws IOException {
+                             String linkTarget, int maxPx, boolean video) throws IOException {
+        ThumbCache cache = video ? videoCache : this.cache;
         String key = sourceRel + "|" + maxPx;
         Picture pic = pictures.get(key);
         if (pic == null) {
@@ -499,6 +516,7 @@ public final class DocxWriter {
             int width, height;
             boolean temporary = false;
             ThumbCache.Entry cached = maxPx > 0 ? cache.get(key) : null;
+            if (cached != null && cached.unreadable()) return null;
             File cachedFile = cached != null ? cache.file(cached) : null;
             if (cachedFile != null) {
                 embed = cachedFile;
@@ -510,7 +528,8 @@ public final class DocxWriter {
                 if (src == null) return null;
                 ImageProcessor.Result r;
                 try {
-                    r = images.process(src, maxPx);
+                    r = video ? images.videoFrame(src, maxPx) : images.process(src, maxPx);
+                    if (video && r == null) cache.putUnreadable(key);
                 } catch (IOException | RuntimeException | OutOfMemoryError e) {
                     r = null;
                 } finally {
@@ -545,7 +564,7 @@ public final class DocxWriter {
             double k = Math.min(1.0, Math.min(maxW / naturalW, maxH / naturalH));
             pic = new Picture(relId, Math.round(naturalW * k * EMU_PER_CM), Math.round(naturalH * k * EMU_PER_CM));
             pictures.put(key, pic);
-            if (!sourceRel.startsWith(Archive.STATE)) embeddedPictures++;
+            if (!video && !sourceRel.startsWith(Archive.STATE)) embeddedPictures++;
         }
 
         int id = nextPictureId++;

@@ -114,13 +114,15 @@ public final class Converter {
     private static final String MEDIA_INDEX = Archive.STATE + "/medias.tsv";
     private static final String PREVIEW_INDEX = Archive.STATE + "/apercus.tsv";
     private static final String PREVIEW_DIR = Archive.STATE + "/apercus";
+    /** Images tirées des vidéos, conservées : relire toutes les vidéos à chaque mise à jour serait très long. */
+    private static final String VIDEO_FRAMES = Archive.STATE + "/images-videos";
     /** Résumé de l'archive (titre, période, nombre de messages, date de mise à jour, nom du document). */
     public static final String SUMMARY = Archive.STATE + "/resume.tsv";
     private static final String VOLUMES = Archive.STATE + "/volumes.tsv";
     /** Pièces jointes dans l'ordre de la discussion (document Word, date, expéditeur, chemin, type). */
     public static final String PIECES = Archive.STATE + "/pieces.tsv";
     /** À augmenter quand la mise en page change, pour que les documents existants soient réécrits. */
-    private static final String FORMAT_VERSION = "1.7";
+    private static final String FORMAT_VERSION = "1.9";
 
     private static final Pattern TITLE_PREFIX = Pattern.compile(
             "^(?:discussion whatsapp avec |whatsapp chat with |whatsapp chat - |whatsapp chat mit |whatsapp-chat mit "
@@ -335,6 +337,7 @@ public final class Converter {
         // photos dans l'archive). Les anciennes versions les conservaient dans .chat2doc/vignettes : on les retire.
         ThumbCache cache = new ThumbCache(new Archive(new File(p.workDir, "vignettes"), null));
         archive.remove(Archive.STATE + "/vignettes");
+        ThumbCache videoCache = new ThumbCache(archive, VIDEO_FRAMES);
         Map<String, List<Message>> byVolume = volumes(p, cache);
         Map<String, String> oldPrints = new HashMap<>();
         Set<String> oldDocs = new HashSet<>();
@@ -384,7 +387,7 @@ public final class Converter {
             Zips.deleteRecursively(tmp);
             //noinspection ResultOfMethodCallIgnored
             tmp.mkdirs();
-            DocxWriter writer = new DocxWriter(tmp, images, p.opt.imageMaxPx, archive, cache);
+            DocxWriter writer = new DocxWriter(tmp, images, p.opt.imageMaxPx, archive, cache, videoCache);
             writer.setColors(colors);
             if (!label.isEmpty()) writer.setVolume(label, otherLabels(labels, label), p.safe);
             writer.write(archive.file(name), p.title, e.getValue(), p.media, previews, progress);
@@ -393,6 +396,7 @@ public final class Converter {
         }
         progress.onDocument(null, 0, 0);
         cache.save();
+        videoCache.save();
         Zips.deleteRecursively(tmp);
         for (String old : oldDocs) if (!volumeRows.contains(old)) archive.remove(old); // découpage modifié
         archive.writeTable(VOLUMES, "volume\tdocument\tempreinte\tmessages", rowsVol);
@@ -509,6 +513,7 @@ public final class Converter {
             total += 300 + (m.text == null ? 0 : m.text.length() / 3);
             for (String a : m.attachments) {
                 MediaFile mf = p.media.get(a.toLowerCase(Locale.ROOT));
+                if (mf != null && mf.kind == MediaKind.VIDEO) total += 50_000; // image de la vidéo
                 if (mf == null || !mf.kind.isImage()) continue;
                 if (px == 0) {
                     total += mf.size;

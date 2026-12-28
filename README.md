@@ -41,6 +41,7 @@ Le document Word comporte :
   d'échanges ;
 - une **couleur par participant** et l'heure de chaque message, comme dans WhatsApp ;
 - les **photos insérées dans le fil**, à leur place ; un clic sur une photo ouvre l'original ;
+- une **image de chaque vidéo** (ou GIF), avec un bouton de lecture : un clic ouvre la vidéo ;
 - des **liens** vers les vidéos, messages vocaux et documents, qui s'ouvrent depuis le document ;
 - les adresses web rendues cliquables et, si vous le souhaitez, **l'aperçu des liens** comme dans
   WhatsApp : vignette, titre et nom du site (ou titre et chaîne pour une vidéo YouTube) ;
@@ -139,6 +140,11 @@ WhatsApp n'inclut pas les réactions (👍, ❤️… ajoutés sous un message) 
 peuvent donc pas apparaître dans le document. Les émojis écrits dans le texte des messages sont,
 eux, bien conservés.
 
+### Réponses à un message
+
+WhatsApp n'indique pas dans ses exports à quel message on répond : seul le texte de la réponse
+apparaît dans le document, sans le rappel du message d'origine.
+
 ### Aperçus des liens
 
 WhatsApp n'inclut pas les aperçus des liens dans l'export : le fichier texte ne contient que les
@@ -207,8 +213,8 @@ base64 -w0 chat2doc-release.jks > cle.txt
 
 puis, dans *Settings → Secrets and variables → Actions* du dépôt, créez les secrets
 `CHAT2DOC_KEYSTORE_BASE64` (contenu de `cle.txt`), `CHAT2DOC_KEYSTORE_PASSWORD`,
-`CHAT2DOC_KEY_ALIAS` et `CHAT2DOC_KEY_PASSWORD`. Le workflow produira alors aussi l'APK
-« release » signé.
+`CHAT2DOC_KEY_ALIAS` et `CHAT2DOC_KEY_PASSWORD`. Les *Releases* contiendront alors l'APK
+« release » signé avec cette clé, à la place de l'APK « debug ».
 
 ### Organisation du code
 
