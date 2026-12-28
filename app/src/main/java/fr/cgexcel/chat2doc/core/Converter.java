@@ -260,7 +260,11 @@ public final class Converter {
             archive.markChanged(Archive.TEXTS + "/" + dest.getName());
         }
         p.exports = all.size();
-        p.messages = ChatMerge.mergeChronological(all);
+        Set<String> cited = new HashSet<>();
+        for (List<Message> l : all) {
+            for (Message m : l) for (String a : m.attachments) cited.add(a.toLowerCase(Locale.ROOT));
+        }
+        p.messages = MediaRecovery.recover(ChatMerge.mergeChronological(all), names, cited);
         p.totalMessages = countUser(p.messages);
         p.warning = truncationWarning(fresh, total > 0, p.messages);
 
@@ -557,7 +561,8 @@ public final class Converter {
                     .append(String.join(",", allNames)).append('\n');
             for (Message m : msgs) {
                 sb.append(ChatMerge.key(m)).append('|').append(m.attachments).append('|')
-                        .append(m.mediaOmitted).append(m.deleted).append(m.edited).append('\n');
+                        .append(m.mediaOmitted).append(m.deleted).append(m.edited)
+                        .append(m.recovered ? "R" : "").append('\n');
                 for (Links.Found f : Links.find(m.text)) {
                     LinkPreviewFetcher.Preview pv = previews.get(f.url);
                     if (pv != null) sb.append("L").append(f.url).append(pv.title).append(pv.site).append(pv.image != null).append('\n');

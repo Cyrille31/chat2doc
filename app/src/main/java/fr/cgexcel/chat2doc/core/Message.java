@@ -28,6 +28,9 @@ public final class Message {
     /** Le message contenait un média que WhatsApp n'a pas inclus dans l'export (« <Médias omis> »). */
     public boolean mediaOmitted;
 
+    /** Pièces jointes replacées d'après leur date, l'export ne disant pas à quel message elles appartiennent. */
+    public boolean recovered;
+
     /** Le message a été supprimé par son auteur (« Ce message a été supprimé »). */
     public boolean deleted;
 

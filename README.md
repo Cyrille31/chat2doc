@@ -140,6 +140,14 @@ WhatsApp n'inclut pas les réactions (👍, ❤️… ajoutés sous un message) 
 peuvent donc pas apparaître dans le document. Les émojis écrits dans le texte des messages sont,
 eux, bien conservés.
 
+### Médias « omis » mais présents
+
+Il arrive que WhatsApp écrive « Médias omis » alors qu'il a bien fourni le fichier (cas constaté avec
+des photos HD). Chat2Doc les retrouve grâce à la date inscrite dans leur nom : s'il y en a autant que de
+« Médias omis » ce jour-là, il les replace dans l'ordre, avec la mention « média replacé d'après sa
+date » ; sinon il les montre à la fin de la journée. Une photo HD peut apparaître deux fois, car
+WhatsApp en fournit deux versions.
+
 ### Réponses à un message
 
 WhatsApp n'indique pas dans ses exports à quel message on répond : seul le texte de la réponse

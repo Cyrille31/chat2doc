@@ -384,6 +384,8 @@ public final class DocxWriter {
                 addPreviews(m.text, bodies, pprs, card);
             }
             String stamp = (m.edited ? "  modifié " : "  ") + time;
+            if (m.recovered && m.sender == null) stamp = ""; // médias du jour, sans heure connue
+            else if (m.recovered) stamp += "  ·  média replacé d’après sa date";
             if (bodies.isEmpty()) {
                 bodies.add("");
                 pprs.add(border);
