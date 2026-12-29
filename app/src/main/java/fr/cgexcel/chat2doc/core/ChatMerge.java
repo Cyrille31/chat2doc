@@ -94,7 +94,8 @@ public final class ChatMerge {
      * plus anciens que tous les exports récents sont conservés (c'est tout l'intérêt de l'archive).
      *
      * <p>Exception : si l'export récent n'a pas les médias (« Médias omis ») alors qu'un export plus
-     * ancien les avait pour le même message, on garde la version avec les pièces jointes.
+     * ancien les avait pour le même message, on garde la version avec les pièces jointes. Un export « sans
+     * les médias » perd aussi les légendes : ces messages sont donc reconnus à leur heure et leur auteur.
      *
      * @param exports exports dans l'ordre où ils ont été faits
      */
@@ -114,19 +115,48 @@ public final class ChatMerge {
                 if (m.time.isBefore(first) || m.time.isAfter(last)) kept.add(m);
                 else replaced.computeIfAbsent(key(m), k -> new ArrayList<>()).add(m);
             }
-            for (Message m : e) {
-                Message chosen = m;
+            // D'abord les messages identiques, puis les « Médias omis » sans légende
+            Message[] chosen = e.toArray(new Message[0]);
+            for (int i = 0; i < chosen.length; i++) {
+                Message m = chosen[i];
+                if (isBareOmitted(m)) continue;
                 List<Message> same = replaced.get(key(m));
                 if (same != null && !same.isEmpty()) {
                     Message old = same.remove(0);
-                    if (m.attachments.isEmpty() && !old.attachments.isEmpty()) chosen = old;
+                    if (m.attachments.isEmpty() && !old.attachments.isEmpty()) chosen[i] = old;
                 }
-                kept.add(chosen);
             }
+            Map<String, List<Message>> oldMedia = new LinkedHashMap<>();
+            for (List<Message> l : replaced.values()) {
+                for (Message m : l) {
+                    if (m.mediaOmitted || !m.attachments.isEmpty()) {
+                        oldMedia.computeIfAbsent(slot(m), k -> new ArrayList<>()).add(m);
+                    }
+                }
+            }
+            // Ordre d'origine : « replaced » regroupe par contenu
+            Map<Message, Integer> rank = new java.util.IdentityHashMap<>();
+            for (Message m : result) rank.put(m, rank.size());
+            for (List<Message> l : oldMedia.values()) l.sort((a, b) -> rank.get(a).compareTo(rank.get(b)));
+            for (int i = 0; i < chosen.length; i++) {
+                if (!isBareOmitted(chosen[i])) continue;
+                List<Message> same = oldMedia.get(slot(chosen[i]));
+                if (same != null && !same.isEmpty()) chosen[i] = same.remove(0);
+            }
+            kept.addAll(java.util.Arrays.asList(chosen));
             // Tri stable par heure : à heure égale, l'ordre de l'export est conservé
             kept.sort((a, b) -> a.time.compareTo(b.time));
             result = kept;
         }
         return result;
+    }
+
+    /** « Médias omis », sans fichier ni légende. */
+    private static boolean isBareOmitted(Message m) {
+        return m.mediaOmitted && m.attachments.isEmpty() && m.text.isEmpty();
+    }
+
+    private static String slot(Message m) {
+        return m.time + "\u0001" + (m.sender == null ? "" : m.sender);
     }
 }

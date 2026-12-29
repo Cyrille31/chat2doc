@@ -142,11 +142,12 @@ eux, bien conservés.
 
 ### Médias « omis » mais présents
 
-Il arrive que WhatsApp écrive « Médias omis » alors qu'il a bien fourni le fichier (cas constaté avec
-des photos HD). Chat2Doc les retrouve grâce à la date inscrite dans leur nom : s'il y en a autant que de
-« Médias omis » ce jour-là, il les replace dans l'ordre, avec la mention « média replacé d'après sa
-date » ; sinon il les montre à la fin de la journée. Une photo HD peut apparaître deux fois, car
-WhatsApp en fournit deux versions.
+Un export « sans les médias » remplace les photos par « Médias omis » et perd aussi leur légende. Si un
+export précédent les contenait, Chat2Doc garde la photo **et** son texte.
+
+Par sécurité, un fichier qu'aucun export ne rattache à un message n'est pas perdu : s'il y en a autant
+que de « Médias omis » le jour inscrit dans leur nom, ils sont replacés dans l'ordre, avec la mention
+« média replacé d'après sa date » ; sinon ils sont montrés à la fin de la journée.
 
 ### Réponses à un message
 

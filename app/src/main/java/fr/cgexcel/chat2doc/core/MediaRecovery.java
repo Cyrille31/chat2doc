@@ -18,8 +18,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Médias présents dans l'export mais cités par aucun message : WhatsApp écrit parfois « Médias omis »
- * alors qu'il a bien fourni le fichier (cas constaté avec des photos HD).
+ * Filet de sécurité pour les médias présents dans l'archive mais cités par aucun export, alors que des
+ * messages portent la mention « Médias omis ».
  *
  * <p>Le nom du fichier donne sa date ({@code IMG-20261227-WA0001.jpg}). S'il y a, ce jour-là, autant de
  * fichiers non cités que de « Médias omis », on les associe dans l'ordre. Sinon on ne devine pas : les

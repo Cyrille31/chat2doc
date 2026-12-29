@@ -90,4 +90,29 @@ public class ChatMergeTest {
         assertEquals("1er septembre 2026", DocxWriter.dateFr(java.time.LocalDate.of(2026, 9, 1), false));
         assertEquals("mardi 22 septembre 2026", DocxWriter.dateFr(java.time.LocalDate.of(2026, 9, 22), true));
     }
+
+    /** L'export « sans les médias » perd aussi les légendes : la photo et son texte doivent être conservés. */
+    @Test
+    public void legendePerdueParUnExportSansMedias() {
+        String a = "IMG-20261227-WA0001.jpg", b = "IMG-20261227-WA0002.jpg", v = "VID-20261227-WA0000.mp4";
+        List<Message> avec = parse(String.join("\n",
+                "27/12/2026, 07:00 - Beatrice: " + v + " (fichier joint)",
+                "27/12/2026, 08:20 - Roseline: " + a + " (fichier joint)",
+                "On pense bien à toi",
+                "27/12/2026, 08:20 - Roseline: " + b + " (fichier joint)",
+                "27/12/2026, 09:28 - Emile: Je valide"), a, b, v);
+        List<Message> sans = parse(String.join("\n",
+                "27/12/2026, 07:00 - Beatrice: <Médias omis>",
+                "27/12/2026, 08:20 - Roseline: <Médias omis>",
+                "27/12/2026, 08:20 - Roseline: <Médias omis>",
+                "27/12/2026, 09:28 - Emile: Je valide",
+                "27/12/2026, 09:38 - Anne: Bravo"));
+        List<Message> r = ChatMerge.mergeChronological(Arrays.asList(avec, sans));
+        assertEquals(5, r.size());
+        assertEquals(Collections.singletonList(v), r.get(0).attachments);
+        assertEquals(Collections.singletonList(a), r.get(1).attachments);
+        assertEquals("On pense bien à toi", r.get(1).text);
+        assertEquals(Collections.singletonList(b), r.get(2).attachments);
+        assertEquals("", r.get(2).text);
+    }
 }
