@@ -200,6 +200,11 @@ Chat2Doc n'est pas (encore) sur le Play Store. Pour l'installer :
 
 Android 8.0 ou plus récent.
 
+> **Passage à la version 1.9.5 ou suivante depuis une version plus ancienne** : la signature de l'appli a
+> changé (clé privée au lieu de la clé de test). Android demande de désinstaller l'ancienne version une
+> seule fois. Les discussions enregistrées restent dans leur dossier : il suffit de choisir à nouveau le
+> même dossier de sauvegarde, puis de refaire les réglages.
+
 ## Compilation
 
 Le projet s'ouvre tel quel dans **Android Studio** (*File → Open*, dossier du dépôt).

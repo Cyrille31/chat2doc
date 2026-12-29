@@ -14,8 +14,8 @@ android {
         applicationId 'fr.cgexcel.chat2doc'
         minSdk 26
         targetSdk 35
-        versionCode 20
-        versionName '1.9.4'
+        versionCode 21
+        versionName '1.9.5'
     }
 
     // Signature des versions publiées : clé fournie par des variables d'environnement
