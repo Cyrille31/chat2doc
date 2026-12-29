@@ -265,7 +265,8 @@ public final class Converter {
             for (Message m : l) for (String a : m.attachments) cited.add(a.toLowerCase(Locale.ROOT));
         }
         p.messages = MediaRecovery.recover(ChatMerge.mergeChronological(all), names, cited);
-        p.totalMessages = countUser(p.messages);
+        p.totalMessages = countUser(p.messages); // avant de masquer les doublons, comme previousMessages
+        p.messages = HdDuplicates.hide(p.messages, media);
         p.warning = truncationWarning(fresh, total > 0, p.messages);
 
         // Liens, et aperçus déjà connus

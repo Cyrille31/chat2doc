@@ -149,6 +149,12 @@ Par sécurité, un fichier qu'aucun export ne rattache à un message n'est pas p
 que de « Médias omis » le jour inscrit dans leur nom, ils sont replacés dans l'ordre, avec la mention
 « média replacé d'après sa date » ; sinon ils sont montrés à la fin de la journée.
 
+### Photos HD en double
+
+WhatsApp exporte une photo HD en deux versions, dans deux messages. Quand ils se suivent, avec le même
+auteur, la même minute et la même légende, le document ne montre que la plus grande ; les deux fichiers
+restent dans `Photos`. Sans légende, les deux sont montrées : ce pourrait être deux photos différentes.
+
 ### Réponses à un message
 
 WhatsApp n'indique pas dans ses exports à quel message on répond : seul le texte de la réponse
