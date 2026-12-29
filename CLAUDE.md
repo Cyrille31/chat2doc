@@ -35,5 +35,5 @@ Contacts, et un état caché `.chat2doc/` pour les mises à jour cumulatives.
 
 ## Limites connues (ne pas promettre l'inverse)
 - WhatsApp n'exporte pas les réactions (émojis sous les messages), ni les aperçus de liens (reconstruits en option via Internet), ni le message auquel on répond (citation).
-- Export limité par WhatsApp (~10 000 messages avec médias, ~40 000 sans), pas de choix de période.
+- WhatsApp peut limiter l'export aux messages récents ; limite non publiée et variable (10 000 avec médias / 40 000 sans souvent cités, mais nettement dépassés sur le téléphone de l'utilisateur) : ne pas la présenter comme certaine. Pas de choix de période.
 - Word sur Android ne suit pas les liens vers les fichiers voisins : les pièces jointes s'ouvrent depuis la fiche de la discussion dans l'appli.

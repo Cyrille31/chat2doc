@@ -75,7 +75,7 @@ public final class Converter {
         public boolean update;
         /** Nombre d'exports distincts réunis, messages avant et après ce nouvel export. */
         public int exports, previousMessages, totalMessages;
-        /** Avertissement sur un export probablement tronqué par WhatsApp, ou {@code null}. */
+        /** Invitation à vérifier le début d'une très longue discussion, ou {@code null}. */
         public String warning;
         /** Tous les liens de la discussion ; ceux dont l'aperçu reste à chercher ; parmi eux, vidéos YouTube. */
         public List<String> links, linksToFetch;
@@ -266,7 +266,7 @@ public final class Converter {
         }
         p.messages = MediaRecovery.recover(ChatMerge.mergeChronological(all), names, cited);
         p.totalMessages = countUser(p.messages);
-        p.warning = truncationWarning(fresh, total > 0, p.messages);
+        p.warning = startWarning(fresh, total > 0, p.update);
 
         // Liens, et aperçus déjà connus
         p.cachedPreviews = new HashMap<>();
@@ -596,20 +596,20 @@ public final class Converter {
         return n;
     }
 
-    /** WhatsApp limite l'export à environ 10 000 messages avec médias et 40 000 sans. */
-    private static String truncationWarning(List<Message> fresh, boolean withMedia, List<Message> merged) {
+    /**
+     * WhatsApp n'exporte que les messages récents des très longues discussions, avec une limite non publiée
+     * qui varie selon les téléphones (10 000 messages avec médias et 40 000 sans sont souvent cités, mais des
+     * exports avec médias bien plus longs existent). À partir de ces nombres, on invite donc à vérifier le
+     * début, sans rien affirmer, et seulement à la première conversion.
+     */
+    static String startWarning(List<Message> fresh, boolean withMedia, boolean update) {
         int n = countUser(fresh);
-        boolean olderKnown = !merged.isEmpty() && !fresh.isEmpty() && merged.get(0).time.isBefore(fresh.get(0).time);
-        if (withMedia && n >= 9500 && !olderKnown) {
-            return "Cet export compte près de 10 000 messages : WhatsApp en a probablement omis les plus anciens. "
-                    + "Pour les récupérer (sans les photos), exportez aussi la discussion « sans les médias » et "
-                    + "partagez-la avec Chat2Doc : les deux exports seront fusionnés.";
-        }
-        if (!withMedia && n >= 39000 && !olderKnown) {
-            return "Cet export compte près de 40 000 messages, la limite de WhatsApp : les plus anciens manquent "
-                    + "probablement. Avec un dossier Chat2Doc et des exports réguliers, l’historique se complète au fil du temps.";
-        }
-        return null;
+        if (update || n < (withMedia ? 9500 : 39000)) return null;
+        String start = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH).format(fresh.get(0).time);
+        return "Discussion très longue : elle commence ici au " + start + ". Vérifiez dans WhatsApp que c’est bien "
+                + "son début, car WhatsApp n’exporte parfois que les messages récents."
+                + (withMedia ? " S’il en manque, exportez-la aussi « sans les médias » : cet export remonte "
+                + "souvent plus loin, et Chat2Doc réunira les deux." : "");
     }
 
     private static String blank(String s) {

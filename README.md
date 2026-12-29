@@ -95,9 +95,8 @@ Chaque discussion a son propre dossier, **complété à chaque nouvel export** :
   fenêtre de WhatsApp) restent conservés ;
 - les aperçus de liens déjà obtenus sont réutilisés, et seuls les documents Word dont le contenu a
   changé sont réécrits : une mise à jour est beaucoup plus rapide qu'une première conversion ;
-- en exportant régulièrement (avant que les messages ne sortent de la fenêtre des ~10 000 derniers
-  messages exportés par WhatsApp), on conserve **l'historique complet, photos comprises**, sans
-  limite.
+- en exportant régulièrement, on conserve **l'historique complet, photos comprises**, même si WhatsApp
+  n'exporte un jour plus que les messages récents ou si des photos sont effacées du téléphone.
 
 L'écran d'accueil liste les **discussions enregistrées**, avec la période couverte, le nombre de
 messages et la date de la dernière mise à jour ; toucher une discussion ouvre son document Word
@@ -115,10 +114,14 @@ médias, aperçus des liens, découpage des documents) : quelques dizaines de Ko
 
 ### Fusion d'exports (discussions très longues)
 
-WhatsApp limite l'export à environ 10 000 messages avec médias et 40 000 sans. Pour une longue
-discussion, exportez-la **sans les médias** puis **avec les médias**, et partagez les deux avec
-Chat2Doc : les messages anciens (sans photos) et récents (avec photos) sont réunis dans un seul
-document. L'appli signale aussi un export qui semble tronqué par WhatsApp.
+Pour une très longue discussion, WhatsApp n'exporte parfois que les messages récents. La limite n'est pas
+publiée et varie selon les téléphones : on lit souvent 10 000 messages avec les médias et 40 000 sans,
+mais des exports avec médias bien plus longs ont été constatés.
+
+Le bon réflexe : **vérifier que le premier message du document est bien le début de la discussion**
+(l'appli le rappelle à la première conversion d'une très longue discussion). S'il en manque, exportez-la
+aussi **sans les médias** et partagez-la avec Chat2Doc : les messages anciens (sans photos) et récents
+(avec photos) sont réunis.
 
 ### Découpage du document Word
 
@@ -181,8 +184,8 @@ dossier `Photos`.
 
 ### Limites
 
-- WhatsApp limite lui-même l'export avec médias à environ **10 000 messages récents**
-  (40 000 sans les médias). Pour les groupes très anciens, le début de la discussion peut manquer.
+- WhatsApp peut limiter l'export aux messages récents, surtout avec les médias. Pour les groupes très
+  anciens, le début de la discussion peut manquer : voir *Fusion d'exports*.
 - Seuls les médias encore présents sur le téléphone qui exporte sont inclus. Les fichiers cités mais
   absents sont signalés dans le document.
 - Chat2Doc ne peut pas lire directement les conversations de WhatsApp : Android l'interdit, et
