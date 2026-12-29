@@ -95,6 +95,33 @@ final class AndroidImageProcessor implements ImageProcessor {
     }
 
     @Override
+    public int[] size(File source) {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(source.getPath(), bounds);
+        return bounds.outWidth <= 0 || bounds.outHeight <= 0 ? null : new int[]{bounds.outWidth, bounds.outHeight};
+    }
+
+    @Override
+    public Pixels pixels(File source) {
+        int[] size = size(source);
+        if (size == null) return null;
+        BitmapFactory.Options opts = new BitmapFactory.Options();
+        opts.inSampleSize = 1;
+        while (Math.min(size[0], size[1]) / (opts.inSampleSize * 2) >= 128) opts.inSampleSize *= 2;
+        Bitmap bmp = BitmapFactory.decodeFile(source.getPath(), opts);
+        if (bmp == null) return null;
+        try {
+            int w = bmp.getWidth(), h = bmp.getHeight();
+            int[] argb = new int[w * h];
+            bmp.getPixels(argb, 0, w, 0, 0, w, h);
+            return new Pixels(argb, w, h);
+        } finally {
+            bmp.recycle();
+        }
+    }
+
+    @Override
     public Result videoFrame(File source, int maxPx) throws IOException {
         MediaMetadataRetriever video = new MediaMetadataRetriever();
         Bitmap frame;

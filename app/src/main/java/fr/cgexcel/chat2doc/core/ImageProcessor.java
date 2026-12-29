@@ -32,6 +32,27 @@ public interface ImageProcessor {
         return null;
     }
 
+    /** Largeur et hauteur de l'image en pixels, sans la décoder ; {@code null} si elle n'est pas lisible. */
+    default int[] size(File source) throws IOException {
+        return null;
+    }
+
+    /** Image fortement réduite (plus petit côté d'au moins 128 pixels si possible), pour comparer deux photos. */
+    default Pixels pixels(File source) throws IOException {
+        return null;
+    }
+
+    final class Pixels {
+        public final int[] argb;
+        public final int width, height;
+
+        public Pixels(int[] argb, int width, int height) {
+            this.argb = argb;
+            this.width = width;
+            this.height = height;
+        }
+    }
+
     final class Result {
         public final byte[] data;
         /** "jpg" ou "png". */

@@ -265,8 +265,7 @@ public final class Converter {
             for (Message m : l) for (String a : m.attachments) cited.add(a.toLowerCase(Locale.ROOT));
         }
         p.messages = MediaRecovery.recover(ChatMerge.mergeChronological(all), names, cited);
-        p.totalMessages = countUser(p.messages); // avant de masquer les doublons, comme previousMessages
-        p.messages = HdDuplicates.hide(p.messages, media);
+        p.totalMessages = countUser(p.messages);
         p.warning = truncationWarning(fresh, total > 0, p.messages);
 
         // Liens, et aperçus déjà connus
@@ -300,6 +299,7 @@ public final class Converter {
     public static Result finish(Prepared p, Map<String, LinkPreviewFetcher.Preview> fetched, Collection<String> failed,
                                 ImageProcessor images, ProgressListener progress) throws IOException {
         Archive archive = p.archive;
+        p.messages = HdDuplicates.hide(p.messages, p.media, archive, images, progress);
 
         // Aperçus : ceux déjà connus, plus les nouveaux (images rangées dans l'archive)
         Map<String, LinkPreviewFetcher.Preview> previews = new HashMap<>(p.cachedPreviews);
@@ -563,7 +563,7 @@ public final class Converter {
             for (Message m : msgs) {
                 sb.append(ChatMerge.key(m)).append('|').append(m.attachments).append('|')
                         .append(m.mediaOmitted).append(m.deleted).append(m.edited)
-                        .append(m.recovered ? "R" : "").append('\n');
+                        .append(m.recovered ? "R" : "").append(m.hdVersion == null ? "" : "HD" + m.hdVersion).append('\n');
                 for (Links.Found f : Links.find(m.text)) {
                     LinkPreviewFetcher.Preview pv = previews.get(f.url);
                     if (pv != null) sb.append("L").append(f.url).append(pv.title).append(pv.site).append(pv.image != null).append('\n');

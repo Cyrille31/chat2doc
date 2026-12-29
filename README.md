@@ -151,9 +151,10 @@ que de « Médias omis » le jour inscrit dans leur nom, ils sont replacés dans
 
 ### Photos HD en double
 
-WhatsApp exporte une photo HD en deux versions, dans deux messages. Quand ils se suivent, avec le même
-auteur, la même minute et la même légende, le document ne montre que la plus grande ; les deux fichiers
-restent dans `Photos`. Sans légende, les deux sont montrées : ce pourrait être deux photos différentes.
+WhatsApp exporte une photo HD en deux fichiers, dans deux messages. Chat2Doc compare les images envoyées
+par la même personne dans la même minute : quand c'est la même photo en deux définitions, le document
+montre la version légère, avec un lien **« Voir en haute définition »**. Les deux fichiers restent dans
+`Photos`, et deux photos différentes sont toujours montrées toutes les deux.
 
 ### Réponses à un message
 

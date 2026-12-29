@@ -31,6 +31,9 @@ public final class Message {
     /** Pièces jointes replacées d'après leur date, l'export ne disant pas à quel message elles appartiennent. */
     public boolean recovered;
 
+    /** Fichier de la même photo en haute définition, exporté par WhatsApp dans un second message (masqué). */
+    public String hdVersion;
+
     /** Le message a été supprimé par son auteur (« Ce message a été supprimé »). */
     public boolean deleted;
 

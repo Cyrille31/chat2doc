@@ -355,8 +355,16 @@ public final class DocxWriter {
                     pprs.add(border);
                     continue;
                 } else if (mf.kind.isImage()) {
-                    String drawing = picture(mf);
+                    MediaFile hd = m.hdVersion == null ? null : media.get(m.hdVersion.toLowerCase(Locale.ROOT));
+                    String drawing = picture(mf, hd != null ? hd : mf);
                     bodies.add(drawing != null ? drawing : mediaLink(mf));
+                    if (hd != null) {
+                        pprs.add(border);
+                        bodies.add("<w:hyperlink r:id=\"" + linkRel(relativeUrl(hd.relativePath)) + "\" w:history=\"1\""
+                                + " w:tooltip=\"" + xml("Ouvrir " + hd.relativePath) + "\">"
+                                + run("Voir en haute définition (" + size(hd.size) + ")", "<w:rStyle w:val=\"Hyperlink\"/>")
+                                + "</w:hyperlink>");
+                    }
                 } else {
                     if (mf.kind == MediaKind.VIDEO) {
                         // Image de la vidéo, cliquable, au-dessus de son lien
@@ -492,12 +500,12 @@ public final class DocxWriter {
                 + run(label, "<w:rStyle w:val=\"Hyperlink\"/>") + "</w:hyperlink>";
     }
 
-    /** Photo insérée dans le fil ; un clic ouvre l'original. Renvoie null si l'image n'est pas lisible. */
-    private String picture(MediaFile mf) throws IOException {
+    /** Photo insérée dans le fil ; un clic ouvre {@code target} (l'original ou sa version HD). Renvoie null si l'image n'est pas lisible. */
+    private String picture(MediaFile mf, MediaFile target) throws IOException {
         boolean sticker = mf.kind == MediaKind.STICKER;
         return pictureOf(mf.relativePath, mf.name,
                 sticker ? STICKER_MAX : PHOTO_MAX_W, sticker ? STICKER_MAX : PHOTO_MAX_H,
-                relativeUrl(mf.relativePath), imageMaxPx, false);
+                relativeUrl(target.relativePath), imageMaxPx, false);
     }
 
     /**
